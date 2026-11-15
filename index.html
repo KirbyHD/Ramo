@@ -124,7 +124,7 @@ const glow = $('glow'), stage = $('stage'), disc = $('disc'), arm = $('arm'), hi
    Canción (se elige con ?s=carpeta, ej. index.html?s=formidable)
    ===================================================================== */
 const params = new URLSearchParams(location.search);
-const songId = (params.get('s') || location.hash.slice(1) || 'formidable').replace(/[^\w-]/g, '');
+const songId = (params.get('s') || location.hash.slice(1) || '').replace(/[^\w-]/g, '');
 const base   = `songs/${songId}/`;
 
 /* =====================================================================
