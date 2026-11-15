@@ -22,7 +22,7 @@
 
   /* ---------- fondo adaptado a la portada ---------- */
   #bg{position:fixed;inset:-8%;overflow:hidden;background:var(--base);
-    transform:scale(calc(1 + var(--pulse) * .07));will-change:transform;transition:background 1.2s}
+    transition:background 1.2s}
   .blob{position:absolute;width:85vmax;height:85vmax;border-radius:50%;opacity:.9;will-change:transform}
   .b1{background:radial-gradient(circle,var(--c1) 0%,transparent 62%);left:-25vmax;top:-20vmax;animation:f1 23s ease-in-out infinite alternate}
   .b2{background:radial-gradient(circle,var(--c2) 0%,transparent 62%);right:-30vmax;top:10vmax;animation:f2 29s ease-in-out infinite alternate}
@@ -37,8 +37,9 @@
   /* ---------- tornamesa ---------- */
   #stage{position:relative;width:var(--D);height:var(--D);flex:none}
   #stage::before{content:"";position:absolute;inset:0;border-radius:50%;
-    box-shadow:0 24px 60px rgba(0,0,0,.6),
-               0 0 calc(24px + var(--pulse) * 70px) color-mix(in srgb,var(--c1) 45%,transparent)}
+    box-shadow:0 24px 60px rgba(0,0,0,.6)}
+  #glow{position:absolute;inset:-7%;border-radius:50%;pointer-events:none;opacity:0;will-change:opacity;
+    background:radial-gradient(circle,color-mix(in srgb,var(--c1) 80%,transparent) 55%,transparent 72%)}
   #disc{position:absolute;inset:0;border-radius:50%;overflow:hidden;will-change:transform;
     background:
       radial-gradient(circle,transparent 0 21%,rgba(0,0,0,.9) 21.2% 21.8%,transparent 22.2% 100%),
@@ -62,7 +63,7 @@
 
   /* ---------- brazo ---------- */
   #armAnchor{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
-  #arm{position:absolute;left:0;top:0;width:calc(var(--D) * .62);height:calc(var(--D) * .05);
+  #arm{will-change:transform;position:absolute;left:0;top:0;width:calc(var(--D) * .62);height:calc(var(--D) * .05);
     margin-top:calc(var(--D) * -.025);transform-origin:0 50%;
     filter:drop-shadow(0 4px 3px rgba(0,0,0,.55));transition:filter .35s}
   #arm.lifted{filter:drop-shadow(0 14px 9px rgba(0,0,0,.4))}
@@ -94,6 +95,7 @@
 
 <main id="app">
   <div id="stage">
+    <div id="glow"></div>
     <div id="disc"><div class="swirl"></div><div class="label"></div><div class="hole"></div></div>
     <div id="sheen"></div>
     <div id="armAnchor"><div id="arm"><div class="cw"></div><div class="bar"></div><div class="base"></div><div class="head"></div></div></div>
@@ -115,7 +117,7 @@ const RAD_PER_RATE    = (2 * Math.PI) / SECONDS_PER_REV;   // rad/s que equivale
 const MAX_RATE        = 8;
 
 const $ = (id) => document.getElementById(id);
-const stage = $('stage'), disc = $('disc'), arm = $('arm'), hint = $('hint'),
+const glow = $('glow'), stage = $('stage'), disc = $('disc'), arm = $('arm'), hint = $('hint'),
       caption = $('caption'), bg = $('bg'), app = $('app');
 
 /* =====================================================================
@@ -134,7 +136,7 @@ let state = 'idle';                 // idle | dropping | playing | paused
 let pos = 0, rateReported = 0, vrate = 0, angle = 0;
 let silentEl = null;
 let scratching = false, omega = 0, lastMove = 0, lastTarget = 0, ptr = null;
-let rCur = 0.64, pulse = 0;
+let rCur = 0.64, pulse = 0, frictionOn = false, lastRT = -1, lastD = 0, fcount = 0, freq = null;
 const R_REST = 0.64, R_START = 0.46, R_END = 0.235;
 
 /* =====================================================================
@@ -484,6 +486,7 @@ function frame(t){
     if (Math.abs(tr - lastTarget) > .002){ send({ target: tr }); lastTarget = tr; }
     const f = Math.min(.22, Math.abs(rateReported) * .055 + Math.abs(rateReported - 1) * .02);
     if (frictionGain){
+      frictionOn = true;
       frictionGain.gain.setTargetAtTime(f, ctx.currentTime, .03);
       frictionFilter.frequency.setTargetAtTime(350 + Math.min(4, Math.abs(rateReported)) * 450, ctx.currentTime, .03);
     }
@@ -491,7 +494,7 @@ function frame(t){
     vrate += (rateReported - vrate) * Math.min(1, dt * 8);
     angle += vrate * DEG_PER_SEC * dt;
     // al frenar el plato (pausa) también suena fricción suave de motor que se apaga
-    if (frictionGain) frictionGain.gain.setTargetAtTime(0, ctx.currentTime, .05);
+    if (frictionOn && frictionGain){ frictionOn = false; frictionGain.gain.setTargetAtTime(0, ctx.currentTime, .05); }
   }
   disc.style.transform = `rotate(${angle % 360}deg)`;
 
@@ -500,18 +503,20 @@ function frame(t){
   const down = state === 'dropping' || state === 'playing';
   const rT = down ? R_START + (R_END - R_START) * p : R_REST;
   rCur += (rT - rCur) * (1 - Math.exp(-dt / .18));
-  const phi = armPhi(rCur);
-  const px = .55 * D, py = -.42 * D;
-  arm.style.transform = `translate(${px}px,${py}px) rotate(${phi}rad)`;
+  if (Math.abs(rT - rCur) > .0003 || rT !== lastRT || D !== lastD){
+    lastRT = rT; lastD = D;
+    arm.style.transform = `translate(${.55 * D}px,${-.42 * D}px) rotate(${armPhi(rCur)}rad)`;
+  }
   arm.classList.toggle('lifted', !down || state === 'dropping');
   if (state === 'dropping' && rCur - rT < .014) needleDown();
 
   // pulso de graves → fondo
-  if (analyser && (state === 'playing' || pulse > .002)){
-    const f = new Uint8Array(analyser.frequencyBinCount); analyser.getByteFrequencyData(f);
-    const bass = (f[1] + f[2] + f[3] + f[4]) / (4 * 255);
-    pulse += (Math.max(0, bass - .35) * 1.6 - pulse) * Math.min(1, dt * 10);
-    document.documentElement.style.setProperty('--pulse', pulse.toFixed(3));
+  if (analyser && (state === 'playing' || pulse > .01) && (++fcount & 1)){
+    if (!freq) freq = new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteFrequencyData(freq);
+    const bass = (freq[1] + freq[2] + freq[3] + freq[4]) / (4 * 255);
+    pulse += (Math.max(0, bass - .35) * 1.6 - pulse) * Math.min(1, dt * 20);
+    glow.style.opacity = Math.min(.7, pulse * .9).toFixed(2);
   }
   requestAnimationFrame(frame);
 }
