@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0b0e">
+<meta name="robots" content="noindex,nofollow">
+<title>Vinilo</title>
+<style>
+  :root{
+    --D: min(80vw, 58vh, 540px);
+    --c1:#a34c3f; --c2:#3f8f8a; --c3:#a2788a; --base:#0b0b0e;
+    --pulse:0;
+  }
+  @supports (height:1dvh){ :root{ --D: min(80vw, 58dvh, 540px); } }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:var(--base);color:#fff;
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+  #app{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+
+  /* ---------- fondo adaptado a la portada ---------- */
+  #bg{position:fixed;inset:-8%;overflow:hidden;background:var(--base);
+    transform:scale(calc(1 + var(--pulse) * .07));will-change:transform;transition:background 1.2s}
+  .blob{position:absolute;width:85vmax;height:85vmax;border-radius:50%;opacity:.9;will-change:transform}
+  .b1{background:radial-gradient(circle,var(--c1) 0%,transparent 62%);left:-25vmax;top:-20vmax;animation:f1 23s ease-in-out infinite alternate}
+  .b2{background:radial-gradient(circle,var(--c2) 0%,transparent 62%);right:-30vmax;top:10vmax;animation:f2 29s ease-in-out infinite alternate}
+  .b3{background:radial-gradient(circle,var(--c3) 0%,transparent 62%);left:-10vmax;bottom:-40vmax;animation:f3 26s ease-in-out infinite alternate}
+  @keyframes f1{to{transform:translate(30vmax,22vmax) scale(1.15)}}
+  @keyframes f2{to{transform:translate(-32vmax,18vmax) scale(.9)}}
+  @keyframes f3{to{transform:translate(28vmax,-24vmax) scale(1.2)}}
+  #vignette{position:fixed;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.55) 100%)}
+  @media (prefers-reduced-motion:reduce){.blob{animation:none}}
+
+  /* ---------- tornamesa ---------- */
+  #stage{position:relative;width:var(--D);height:var(--D);flex:none}
+  #stage::before{content:"";position:absolute;inset:0;border-radius:50%;
+    box-shadow:0 24px 60px rgba(0,0,0,.6),
+               0 0 calc(24px + var(--pulse) * 70px) color-mix(in srgb,var(--c1) 45%,transparent)}
+  #disc{position:absolute;inset:0;border-radius:50%;overflow:hidden;will-change:transform;
+    background:
+      radial-gradient(circle,transparent 0 21%,rgba(0,0,0,.9) 21.2% 21.8%,transparent 22.2% 100%),
+      radial-gradient(circle,transparent 0 31.5%,rgba(255,255,255,.07) 31.7% 32%,transparent 32.3% 100%),
+      radial-gradient(circle,transparent 0 38.5%,rgba(255,255,255,.07) 38.7% 39%,transparent 39.3% 100%),
+      radial-gradient(circle,transparent 0 44%,rgba(255,255,255,.06) 44.2% 44.5%,transparent 44.8% 100%),
+      repeating-radial-gradient(circle,#0c0c0e 0 1px,#19191d 1px 2.3px);
+    box-shadow:inset 0 0 0 2px #222,inset 0 0 0 5px #0a0a0b}
+  /* bandas tenues que giran con el disco para que se note el movimiento */
+  #disc .swirl{position:absolute;inset:0;border-radius:50%;
+    background:conic-gradient(from 0deg,transparent 0 8%,rgba(255,255,255,.07) 13%,transparent 19% 52%,rgba(255,255,255,.05) 58%,transparent 64% 100%)}
+  #disc .label{position:absolute;left:50%;top:50%;width:38%;aspect-ratio:1;transform:translate(-50%,-50%);
+    border-radius:50%;background:#222 center/cover no-repeat;
+    box-shadow:0 0 0 3px rgba(0,0,0,.65),0 0 0 4px rgba(255,255,255,.08)}
+  #disc .hole{position:absolute;left:50%;top:50%;width:3.2%;aspect-ratio:1;transform:translate(-50%,-50%);
+    border-radius:50%;background:var(--base);box-shadow:0 0 0 2px rgba(0,0,0,.6),inset 0 1px 2px #000}
+  /* brillo fijo (no gira) */
+  #sheen{position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    background:conic-gradient(from 25deg,transparent 0 6%,rgba(255,255,255,.17) 12%,transparent 20% 56%,rgba(255,255,255,.12) 62%,transparent 70% 100%);
+    -webkit-mask:radial-gradient(circle,transparent 0 19%,#000 19.5%);mask:radial-gradient(circle,transparent 0 19%,#000 19.5%)}
+
+  /* ---------- brazo ---------- */
+  #armAnchor{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
+  #arm{position:absolute;left:0;top:0;width:calc(var(--D) * .62);height:calc(var(--D) * .05);
+    margin-top:calc(var(--D) * -.025);transform-origin:0 50%;
+    filter:drop-shadow(0 4px 3px rgba(0,0,0,.55));transition:filter .35s}
+  #arm.lifted{filter:drop-shadow(0 14px 9px rgba(0,0,0,.4))}
+  #arm .bar{position:absolute;left:0;right:0;top:50%;height:calc(var(--D) * .018);transform:translateY(-50%);
+    border-radius:99px;background:linear-gradient(#e9e9ec,#9b9ba3 55%,#6d6d75)}
+  #arm .base{position:absolute;left:calc(var(--D) * -.05);top:50%;width:calc(var(--D) * .1);aspect-ratio:1;transform:translateY(-50%);
+    border-radius:50%;background:radial-gradient(circle at 35% 30%,#f2f2f4,#8a8a92 60%,#55555c)}
+  #arm .base::after{content:"";position:absolute;inset:32%;border-radius:50%;background:#2a2a2e}
+  #arm .cw{position:absolute;left:calc(var(--D) * -.15);top:50%;width:calc(var(--D) * .1);height:calc(var(--D) * .05);transform:translateY(-50%);
+    border-radius:calc(var(--D) * .02);background:linear-gradient(#55555c,#2a2a2e)}
+  #arm .head{position:absolute;right:calc(var(--D) * -.025);top:50%;width:calc(var(--D) * .105);height:calc(var(--D) * .042);transform:translateY(-50%);
+    border-radius:calc(var(--D) * .008);background:linear-gradient(#2e2e33,#0f0f12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+  #arm .head::after{content:"";position:absolute;right:calc(var(--D) * .006);top:50%;width:calc(var(--D) * .012);aspect-ratio:1;transform:translateY(-50%);
+    border-radius:50%;background:#d8c7a0}
+
+  /* ---------- texto mínimo ---------- */
+  #caption{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 22px);text-align:center;
+    font-size:13px;letter-spacing:.08em;color:rgba(255,255,255,.55);pointer-events:none;padding:0 16px}
+  #caption b{font-weight:600;color:rgba(255,255,255,.8)}
+  #hint{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 26px);text-align:center;
+    font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7);
+    pointer-events:none;transition:opacity .6s}
+  #hint.off{opacity:0}
+</style>
+</head>
+<body>
+<div id="bg"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
+<div id="vignette"></div>
+
+<main id="app">
+  <div id="stage">
+    <div id="disc"><div class="swirl"></div><div class="label"></div><div class="hole"></div></div>
+    <div id="sheen"></div>
+    <div id="armAnchor"><div id="arm"><div class="cw"></div><div class="bar"></div><div class="base"></div><div class="head"></div></div></div>
+  </div>
+</main>
+<p id="hint">cargando…</p>
+<p id="caption"></p>
+
+<script>
+(() => {
+'use strict';
+
+/* =====================================================================
+   Configuración
+   ===================================================================== */
+const SECONDS_PER_REV = 1.8;              // 33⅓ rpm
+const DEG_PER_SEC     = 360 / SECONDS_PER_REV;
+const RAD_PER_RATE    = (2 * Math.PI) / SECONDS_PER_REV;   // rad/s que equivalen a velocidad 1x
+const MAX_RATE        = 8;
+
+const $ = (id) => document.getElementById(id);
+const stage = $('stage'), disc = $('disc'), arm = $('arm'), hint = $('hint'),
+      caption = $('caption'), bg = $('bg'), app = $('app');
+
+/* =====================================================================
+   Canción (se elige con ?s=carpeta, ej. index.html?s=formidable)
+   ===================================================================== */
+const params = new URLSearchParams(location.search);
+const songId = (params.get('s') || location.hash.slice(1) || 'formidable').replace(/[^\w-]/g, '');
+const base   = `songs/${songId}/`;
+
+/* =====================================================================
+   Estado
+   ===================================================================== */
+let ctx, node, master, analyser, crackleGain, frictionGain, frictionFilter;
+let meta = null, ready = false, wantPlay = false, duration = 0, totalSamples = 0, sr = 44100;
+let state = 'idle';                 // idle | dropping | playing | paused
+let pos = 0, rateReported = 0, vrate = 0, angle = 0;
+let silentEl = null;
+let scratching = false, omega = 0, lastMove = 0, lastTarget = 0, ptr = null;
+let rCur = 0.64, pulse = 0;
+const R_REST = 0.64, R_START = 0.46, R_END = 0.235;
+
+/* =====================================================================
+   AudioWorklet: reproduce un buffer a cualquier velocidad (también negativa)
+   ===================================================================== */
+const workletSrc = `
+class Deck extends AudioWorkletProcessor {
+  constructor(){
+    super();
+    this.L = null; this.R = null; this.len = 0;
+    this.pos = 0; this.rate = 0; this.target = 0; this.k = 0.002;
+    this.acc = 0; this.sentEnd = false;
+    this.port.onmessage = (e) => {
+      const m = e.data;
+      if (m.buf){ this.L = m.L; this.R = m.R || m.L; this.len = m.L.length; }
+      if (m.slew !== undefined) this.k = 1 - Math.exp(-1 / (m.slew * sampleRate));
+      if (m.target !== undefined) this.target = m.target;
+      if (m.rate !== undefined) this.rate = m.rate;
+      if (m.seek !== undefined){ this.pos = Math.max(0, Math.min(this.len - 2, m.seek)); this.sentEnd = false; }
+    };
+  }
+  process(_, outputs){
+    const out = outputs[0], l = out[0], r = out[1] || out[0];
+    const n = l.length;
+    if (!this.L){ l.fill(0); r.fill(0); return true; }
+    const L = this.L, R = this.R, last = this.len - 2;
+    let pos = this.pos, rate = this.rate;
+    const target = this.target, k = this.k;
+    for (let i = 0; i < n; i++){
+      rate += (target - rate) * k;
+      pos += rate;
+      if (pos < 0){ pos = 0; if (rate < 0) rate = 0; }
+      if (pos > last){ pos = last; if (rate > 0) rate = 0; }
+      const i0 = pos | 0, f = pos - i0;
+      l[i] = L[i0] + (L[i0 + 1] - L[i0]) * f;
+      r[i] = R[i0] + (R[i0 + 1] - R[i0]) * f;
+    }
+    this.pos = pos; this.rate = rate;
+    if (pos >= last && target > 0 && !this.sentEnd){ this.sentEnd = true; this.port.postMessage({ ended: true }); }
+    if (pos < last - 4000) this.sentEnd = false;
+    this.acc += n;
+    if (this.acc >= 1024){ this.acc = 0; this.port.postMessage({ pos: pos, rate: rate }); }
+    return true;
+  }
+}
+registerProcessor('deck', Deck);
+`;
+
+/* =====================================================================
+   Audio: carga, decodificación, crujido de vinilo y fricción
+   ===================================================================== */
+function makeCrackle(c){
+  const len = c.sampleRate * 4, b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.004;
+  for (let i = 0; i < len - 60; i++){
+    if (Math.random() < 1 / 16000){
+      const a = (Math.random() * 0.7 + 0.2) * (Math.random() < .5 ? -1 : 1);
+      for (let k = 0; k < 50; k++) d[i + k] += a * Math.exp(-k / 6) * (k % 2 ? -.6 : 1);
+    }
+  }
+  return b;
+}
+function makeNoise(c){
+  const len = c.sampleRate * 2, b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  return b;
+}
+function loop(buf, dest){
+  const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(dest); s.start(); return s;
+}
+
+async function setupAudio(){
+  ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+  sr = ctx.sampleRate;
+  master = ctx.createGain(); master.connect(ctx.destination);
+  analyser = ctx.createAnalyser(); analyser.fftSize = 256; analyser.smoothingTimeConstant = .6;
+  analyser.connect(master);
+
+  // Crujido de aguja (suena solo con la aguja abajo)
+  crackleGain = ctx.createGain(); crackleGain.gain.value = 0;
+  const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900;
+  loop(makeCrackle(ctx), hp); hp.connect(crackleGain); crackleGain.connect(master);
+
+  // Fricción al frenar o mover el disco con el dedo
+  frictionGain = ctx.createGain(); frictionGain.gain.value = 0;
+  frictionFilter = ctx.createBiquadFilter(); frictionFilter.type = 'bandpass'; frictionFilter.frequency.value = 800; frictionFilter.Q.value = .7;
+  loop(makeNoise(ctx), frictionFilter); frictionFilter.connect(frictionGain); frictionGain.connect(master);
+
+  const blobUrl = URL.createObjectURL(new Blob([workletSrc], { type: 'text/javascript' }));
+  await ctx.audioWorklet.addModule(blobUrl);
+  node = new AudioWorkletNode(ctx, 'deck', { numberOfInputs: 0, outputChannelCount: [2] });
+  node.connect(analyser);
+  node.port.onmessage = (e) => {
+    const m = e.data;
+    if (m.pos !== undefined){ pos = m.pos; rateReported = m.rate; }
+    if (m.ended && !scratching) finishSong();
+  };
+}
+
+async function fetchWithProgress(url){
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(res.status);
+  const total = +res.headers.get('content-length') || 0;
+  if (!res.body || !total) return res.arrayBuffer();
+  const reader = res.body.getReader(), chunks = []; let got = 0;
+  for (;;){
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value); got += value.length;
+    hint.textContent = `cargando ${Math.round(got / total * 100)}%`;
+  }
+  const out = new Uint8Array(got); let o = 0;
+  for (const c of chunks){ out.set(c, o); o += c.length; }
+  return out.buffer;
+}
+
+async function load(){
+  try{
+    meta = await (await fetch(base + 'meta.json')).json();
+  }catch(e){
+    hint.textContent = 'disco no encontrado'; return;
+  }
+  caption.innerHTML = `<b>${esc(meta.title)}</b> · ${esc(meta.artist)}`;
+  document.title = `${meta.title} · ${meta.artist}`;
+  const coverUrl = base + meta.cover;
+  disc.querySelector('.label').style.backgroundImage = `url("${coverUrl}")`;
+  paintFromCover(coverUrl);
+
+  try{
+    await setupAudio();
+    const ab  = await fetchWithProgress(base + meta.audio);
+    hint.textContent = 'preparando…';
+    const buf = await ctx.decodeAudioData(ab);
+    const L = buf.getChannelData(0).slice();
+    const R = buf.numberOfChannels > 1 ? buf.getChannelData(1).slice() : null;
+    duration = buf.duration; totalSamples = buf.length;
+    node.port.postMessage({ buf: true, L, R }, R ? [L.buffer, R.buffer] : [L.buffer]);
+    ready = true;
+    hint.textContent = 'toca para reproducir';
+    setupMediaSession();
+    if (wantPlay) begin();
+  }catch(e){
+    console.error(e);
+    hint.textContent = 'no se pudo cargar el audio';
+  }
+}
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+
+/* =====================================================================
+   Colores dominantes de la portada → fondo
+   ===================================================================== */
+function paintFromCover(url){
+  const img = new Image();
+  img.onload = () => {
+    const S = 48, cv = document.createElement('canvas'); cv.width = cv.height = S;
+    const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, S, S);
+    let data; try { data = g.getImageData(0, 0, S, S).data; } catch(e){ return; }
+    const bins = Array.from({ length: 12 }, () => ({ w: 0, r: 0, g: 0, b: 0 }));
+    for (let i = 0; i < data.length; i += 4){
+      const [h, s, l] = rgb2hsl(data[i], data[i+1], data[i+2]);
+      if (l < .12 || l > .92 || s < .22) continue;
+      const w = s * (1 - Math.abs(2 * l - 1)) + .02;
+      const b = bins[Math.min(11, Math.floor(h / 30))];
+      b.w += w; b.r += data[i] * w; b.g += data[i+1] * w; b.b += data[i+2] * w;
+    }
+    const picks = [];
+    bins.map((b, i) => ({ ...b, i })).sort((a, b) => b.w - a.w).forEach(b => {
+      if (b.w <= 0 || picks.length >= 3) return;
+      if (picks.every(p => hueDist(p.i, b.i) >= 2)) picks.push(b);
+    });
+    if (!picks.length) return;
+    const cols = picks.map(p => {
+      const [h, s, l] = rgb2hsl(p.r / p.w, p.g / p.w, p.b / p.w);
+      return hsl(h, Math.min(.78, Math.max(.5, s)), Math.min(.4, Math.max(.28, l * .62)));
+    });
+    while (cols.length < 3) cols.push(cols[cols.length - 1]);
+    const [h0] = rgb2hsl(picks[0].r / picks[0].w, picks[0].g / picks[0].w, picks[0].b / picks[0].w);
+    const dark = hsl(h0, .35, .07);
+    const root = document.documentElement.style;
+    root.setProperty('--c1', cols[0]); root.setProperty('--c2', cols[1]); root.setProperty('--c3', cols[2]);
+    root.setProperty('--base', dark);
+    document.querySelector('meta[name=theme-color]').content = dark;
+  };
+  img.src = url;
+}
+const hueDist = (a, b) => { const d = Math.abs(a - b); return Math.min(d, 12 - d); };
+function rgb2hsl(r, g, b){
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  if (!d) return [0, 0, l];
+  const s = d / (1 - Math.abs(2 * l - 1));
+  let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [(h * 60 + 360) % 360, s, l];
+}
+const hsl = (h, s, l) => `hsl(${h.toFixed(0)} ${(s * 100).toFixed(0)}% ${(l * 100).toFixed(0)}%)`;
+
+/* =====================================================================
+   Control de reproducción
+   ===================================================================== */
+function send(m){ if (node) node.port.postMessage(m); }
+
+function makeSilentAudio(){
+  // WAV mudo de 6 s: mantiene viva la sesión multimedia (controles en pantalla de bloqueo)
+  const rate = 8000, n = rate * 6, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
+  const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0,'RIFF'); v.setUint32(4, 36 + n, true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true);
+  v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,rate,true); v.setUint32(28,rate,true);
+  v.setUint16(32,1,true); v.setUint16(34,8,true); w(36,'data'); v.setUint32(40,n,true);
+  new Uint8Array(buf, 44).fill(128);
+  const a = new Audio(URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })));
+  a.loop = true; a.volume = 0.01; return a;
+}
+
+function begin(){            // soltar la aguja
+  if (!ready){ wantPlay = true; return; }
+  wantPlay = false;
+  if (ctx.state !== 'running') ctx.resume();
+  if (!silentEl) silentEl = makeSilentAudio();
+  silentEl.play().catch(() => {});
+  state = 'dropping';
+  hint.classList.add('off');
+}
+function needleDown(){        // la aguja toca el disco
+  state = 'playing';
+  const fresh = pos < 10;
+  send({ slew: fresh ? 0.05 : 0.45, target: 1 });
+  if (fresh) send({ rate: 1 });
+  crackleGain.gain.setTargetAtTime(.5, ctx.currentTime, .1);
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
+  thump();
+}
+function pause(){
+  if (state !== 'playing' && state !== 'dropping') return;
+  state = 'paused';
+  send({ slew: 0.55, target: 0 });
+  crackleGain.gain.setTargetAtTime(0, ctx.currentTime, .08);
+  if (silentEl) silentEl.pause();
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+}
+function finishSong(){
+  state = 'idle';
+  send({ slew: 0.3, target: 0 }); send({ seek: 0 });
+  crackleGain.gain.setTargetAtTime(0, ctx.currentTime, .1);
+  if (silentEl) silentEl.pause();
+  hint.textContent = 'toca para reproducir'; hint.classList.remove('off');
+  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
+}
+function toggle(){
+  if (state === 'idle' || state === 'paused') begin(); else pause();
+}
+function thump(){             // golpecito al caer la aguja
+  const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+  o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(40, t + .12);
+  g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.001, t + .15);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + .16);
+}
+
+function setupMediaSession(){
+  if (!('mediaSession' in navigator)) return;
+  const art = new URL(base + meta.cover, location.href).href;
+  navigator.mediaSession.metadata = new MediaMetadata({
+    title: meta.title, artist: meta.artist, album: meta.album || '',
+    artwork: [{ src: art, sizes: '800x800', type: 'image/jpeg' }]
+  });
+  const h = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch(e){} };
+  h('play', () => { if (state !== 'playing' && state !== 'dropping') begin(); });
+  h('pause', pause);
+  h('seekto', (d) => { send({ seek: d.seekTime * sr }); });
+  h('seekbackward', () => send({ seek: Math.max(0, pos - 10 * sr) }));
+  h('seekforward',  () => send({ seek: pos + 10 * sr }));
+  setInterval(() => {
+    if (state !== 'playing' || !navigator.mediaSession.setPositionState) return;
+    try { navigator.mediaSession.setPositionState({ duration, position: Math.min(duration, pos / sr), playbackRate: 1 }); } catch(e){}
+  }, 1000);
+}
+
+/* =====================================================================
+   Gestos: toque = play/pausa · arrastrar o sostener el disco = scratch
+   ===================================================================== */
+const angleOf = (e, r) => Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2));
+
+app.addEventListener('pointerdown', (e) => {
+  if (ptr) return;
+  if (ctx && ctx.state !== 'running') ctx.resume();   // dentro del gesto del usuario
+  const r = stage.getBoundingClientRect();
+  const dist = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+  ptr = { id: e.pointerId, t0: performance.now(), x0: e.clientX, y0: e.clientY, a: angleOf(e, r),
+          moved: false, scratch: false, can: dist <= r.width * 0.58 && dist > r.width * 0.06 };
+  try { app.setPointerCapture(e.pointerId); } catch(_){}
+  app.style.cursor = 'grabbing';
+});
+app.addEventListener('pointermove', (e) => {
+  if (!ptr || e.pointerId !== ptr.id) return;
+  const now = performance.now(), r = stage.getBoundingClientRect();
+  if (!ptr.moved && Math.hypot(e.clientX - ptr.x0, e.clientY - ptr.y0) > 8) ptr.moved = true;
+  if (!(ptr.can && state === 'playing' && ptr.moved)) return;
+  if (!ptr.scratch) startScratch();
+  const a = angleOf(e, r);
+  let d = a - ptr.a;
+  if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
+  const dt = Math.max(.004, (now - lastMove) / 1000);
+  angle += d * 180 / Math.PI;
+  omega = omega * .45 + (d / dt) * .55;
+  ptr.a = a; lastMove = now;
+});
+const endPtr = (e) => {
+  if (!ptr || e.pointerId !== ptr.id) return;
+  const p = ptr; ptr = null; app.style.cursor = 'grab';
+  if (p.scratch) stopScratch();
+  else if (!p.moved && performance.now() - p.t0 < 700) toggle();
+};
+app.addEventListener('pointerup', endPtr);
+app.addEventListener('pointercancel', endPtr);
+app.addEventListener('contextmenu', (e) => e.preventDefault());
+
+function startScratch(){
+  ptr.scratch = true; scratching = true; omega = 0; lastMove = performance.now();
+  send({ slew: 0.02 });
+}
+function stopScratch(){
+  scratching = false;
+  frictionGain.gain.setTargetAtTime(0, ctx.currentTime, .05);
+  if (state === 'playing') send({ slew: 0.35, target: 1 }); lastTarget = 1;
+}
+
+/* =====================================================================
+   Animación (disco, brazo, fondo)
+   ===================================================================== */
+function armPhi(r){
+  const Px = .55, Py = -.42, L = .62, d = Math.hypot(Px, Py);
+  const a = (r * r - L * L + d * d) / (2 * d), h = Math.sqrt(Math.max(0, r * r - a * a));
+  const ux = Px / d, uy = Py / d, nx = -uy, ny = ux;
+  return Math.atan2(a * uy + h * ny - Py, a * ux + h * nx - Px);
+}
+
+let tPrev = performance.now();
+function frame(t){
+  const dt = Math.min(.05, (t - tPrev) / 1000); tPrev = t;
+  const D = stage.offsetWidth;
+
+  // sostener el disco sin mover el dedo = lo frenas
+  if (ptr && ptr.can && state === 'playing' && !ptr.scratch && t - ptr.t0 > 180) startScratch();
+
+  if (scratching){
+    if (t - lastMove > 60) omega *= .7;                         // dedo quieto → disco quieto
+    const tr = Math.max(-MAX_RATE, Math.min(MAX_RATE, omega / RAD_PER_RATE));
+    if (Math.abs(tr - lastTarget) > .002){ send({ target: tr }); lastTarget = tr; }
+    const f = Math.min(.22, Math.abs(rateReported) * .055 + Math.abs(rateReported - 1) * .02);
+    if (frictionGain){
+      frictionGain.gain.setTargetAtTime(f, ctx.currentTime, .03);
+      frictionFilter.frequency.setTargetAtTime(350 + Math.min(4, Math.abs(rateReported)) * 450, ctx.currentTime, .03);
+    }
+  } else {
+    vrate += (rateReported - vrate) * Math.min(1, dt * 8);
+    angle += vrate * DEG_PER_SEC * dt;
+    // al frenar el plato (pausa) también suena fricción suave de motor que se apaga
+    if (frictionGain) frictionGain.gain.setTargetAtTime(0, ctx.currentTime, .05);
+  }
+  disc.style.transform = `rotate(${angle % 360}deg)`;
+
+  // brazo
+  const p = totalSamples ? Math.max(0, Math.min(1, pos / totalSamples)) : 0;
+  const down = state === 'dropping' || state === 'playing';
+  const rT = down ? R_START + (R_END - R_START) * p : R_REST;
+  rCur += (rT - rCur) * (1 - Math.exp(-dt / .18));
+  const phi = armPhi(rCur);
+  const px = .55 * D, py = -.42 * D;
+  arm.style.transform = `translate(${px}px,${py}px) rotate(${phi}rad)`;
+  arm.classList.toggle('lifted', !down || state === 'dropping');
+  if (state === 'dropping' && rCur - rT < .014) needleDown();
+
+  // pulso de graves → fondo
+  if (analyser && (state === 'playing' || pulse > .002)){
+    const f = new Uint8Array(analyser.frequencyBinCount); analyser.getByteFrequencyData(f);
+    const bass = (f[1] + f[2] + f[3] + f[4]) / (4 * 255);
+    pulse += (Math.max(0, bass - .35) * 1.6 - pulse) * Math.min(1, dt * 10);
+    document.documentElement.style.setProperty('--pulse', pulse.toFixed(3));
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+window.__vinilo = { get state(){ return state; }, get pos(){ return pos / sr; }, get rate(){ return rateReported; },
+                    get ready(){ return ready; }, get duration(){ return duration; } };
+
+load();
+})();
+</script>
+</body>
+</html>
