@@ -2,531 +2,333 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#0b0b0e">
-<meta name="robots" content="noindex,nofollow">
-<title>Vinilo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Un ramo para Metz</title>
 <style>
-  :root{
-    --D: min(80vw, 58vh, 540px);
-    --c1:#a34c3f; --c2:#3f8f8a; --c3:#a2788a; --base:#0b0b0e;
-    --pulse:0;
-  }
-  @supports (height:1dvh){ :root{ --D: min(80vw, 58dvh, 540px); } }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%;overflow:hidden;background:var(--base);color:#fff;
-    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    -webkit-tap-highlight-color:transparent;overscroll-behavior:none}
-  #app{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-    touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
-
-  /* ---------- fondo adaptado a la portada ---------- */
-  #bg{position:fixed;inset:-8%;overflow:hidden;background:var(--base);
-    transition:background 1.2s}
-  .blob{position:absolute;width:85vmax;height:85vmax;border-radius:50%;opacity:.9;will-change:transform}
-  .b1{background:radial-gradient(circle,var(--c1) 0%,transparent 62%);left:-25vmax;top:-20vmax;animation:f1 23s ease-in-out infinite alternate}
-  .b2{background:radial-gradient(circle,var(--c2) 0%,transparent 62%);right:-30vmax;top:10vmax;animation:f2 29s ease-in-out infinite alternate}
-  .b3{background:radial-gradient(circle,var(--c3) 0%,transparent 62%);left:-10vmax;bottom:-40vmax;animation:f3 26s ease-in-out infinite alternate}
-  @keyframes f1{to{transform:translate(30vmax,22vmax) scale(1.15)}}
-  @keyframes f2{to{transform:translate(-32vmax,18vmax) scale(.9)}}
-  @keyframes f3{to{transform:translate(28vmax,-24vmax) scale(1.2)}}
-  #vignette{position:fixed;inset:0;pointer-events:none;
-    background:radial-gradient(ellipse at center,transparent 35%,rgba(0,0,0,.55) 100%)}
-  @media (prefers-reduced-motion:reduce){.blob{animation:none}}
-
-  /* ---------- tornamesa ---------- */
-  #stage{position:relative;width:var(--D);height:var(--D);flex:none}
-  #stage::before{content:"";position:absolute;inset:0;border-radius:50%;
-    box-shadow:0 24px 60px rgba(0,0,0,.6)}
-  #glow{position:absolute;inset:-7%;border-radius:50%;pointer-events:none;opacity:0;will-change:opacity;
-    background:radial-gradient(circle,color-mix(in srgb,var(--c1) 80%,transparent) 55%,transparent 72%)}
-  #disc{position:absolute;inset:0;border-radius:50%;overflow:hidden;will-change:transform;
-    background:
-      radial-gradient(circle,transparent 0 21%,rgba(0,0,0,.9) 21.2% 21.8%,transparent 22.2% 100%),
-      radial-gradient(circle,transparent 0 31.5%,rgba(255,255,255,.07) 31.7% 32%,transparent 32.3% 100%),
-      radial-gradient(circle,transparent 0 38.5%,rgba(255,255,255,.07) 38.7% 39%,transparent 39.3% 100%),
-      radial-gradient(circle,transparent 0 44%,rgba(255,255,255,.06) 44.2% 44.5%,transparent 44.8% 100%),
-      repeating-radial-gradient(circle,#0c0c0e 0 1px,#19191d 1px 2.3px);
-    box-shadow:inset 0 0 0 2px #222,inset 0 0 0 5px #0a0a0b}
-  /* bandas tenues que giran con el disco para que se note el movimiento */
-  #disc .swirl{position:absolute;inset:0;border-radius:50%;
-    background:conic-gradient(from 0deg,transparent 0 8%,rgba(255,255,255,.07) 13%,transparent 19% 52%,rgba(255,255,255,.05) 58%,transparent 64% 100%)}
-  #disc .label{position:absolute;left:50%;top:50%;width:38%;aspect-ratio:1;transform:translate(-50%,-50%);
-    border-radius:50%;background:#222 center/cover no-repeat;
-    box-shadow:0 0 0 3px rgba(0,0,0,.65),0 0 0 4px rgba(255,255,255,.08)}
-  #disc .hole{position:absolute;left:50%;top:50%;width:3.2%;aspect-ratio:1;transform:translate(-50%,-50%);
-    border-radius:50%;background:var(--base);box-shadow:0 0 0 2px rgba(0,0,0,.6),inset 0 1px 2px #000}
-  /* brillo fijo (no gira) */
-  #sheen{position:absolute;inset:0;border-radius:50%;pointer-events:none;
-    background:conic-gradient(from 25deg,transparent 0 6%,rgba(255,255,255,.17) 12%,transparent 20% 56%,rgba(255,255,255,.12) 62%,transparent 70% 100%);
-    -webkit-mask:radial-gradient(circle,transparent 0 19%,#000 19.5%);mask:radial-gradient(circle,transparent 0 19%,#000 19.5%)}
-
-  /* ---------- brazo ---------- */
-  #armAnchor{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none}
-  #arm{will-change:transform;position:absolute;left:0;top:0;width:calc(var(--D) * .62);height:calc(var(--D) * .05);
-    margin-top:calc(var(--D) * -.025);transform-origin:0 50%;
-    filter:drop-shadow(0 4px 3px rgba(0,0,0,.55));transition:filter .35s}
-  #arm.lifted{filter:drop-shadow(0 14px 9px rgba(0,0,0,.4))}
-  #arm .bar{position:absolute;left:0;right:0;top:50%;height:calc(var(--D) * .018);transform:translateY(-50%);
-    border-radius:99px;background:linear-gradient(#e9e9ec,#9b9ba3 55%,#6d6d75)}
-  #arm .base{position:absolute;left:calc(var(--D) * -.05);top:50%;width:calc(var(--D) * .1);aspect-ratio:1;transform:translateY(-50%);
-    border-radius:50%;background:radial-gradient(circle at 35% 30%,#f2f2f4,#8a8a92 60%,#55555c)}
-  #arm .base::after{content:"";position:absolute;inset:32%;border-radius:50%;background:#2a2a2e}
-  #arm .cw{position:absolute;left:calc(var(--D) * -.15);top:50%;width:calc(var(--D) * .1);height:calc(var(--D) * .05);transform:translateY(-50%);
-    border-radius:calc(var(--D) * .02);background:linear-gradient(#55555c,#2a2a2e)}
-  #arm .head{position:absolute;right:calc(var(--D) * -.025);top:50%;width:calc(var(--D) * .105);height:calc(var(--D) * .042);transform:translateY(-50%);
-    border-radius:calc(var(--D) * .008);background:linear-gradient(#2e2e33,#0f0f12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
-  #arm .head::after{content:"";position:absolute;right:calc(var(--D) * .006);top:50%;width:calc(var(--D) * .012);aspect-ratio:1;transform:translateY(-50%);
-    border-radius:50%;background:#d8c7a0}
-
-  /* ---------- texto mínimo ---------- */
-  #caption{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 22px);text-align:center;
-    font-size:13px;letter-spacing:.08em;color:rgba(255,255,255,.55);pointer-events:none;padding:0 16px}
-  #caption b{font-weight:600;color:rgba(255,255,255,.8)}
-  #hint{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 26px);text-align:center;
-    font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.7);
-    pointer-events:none;transition:opacity .6s}
-  #hint.off{opacity:0}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#0b0a1c;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+button{position:fixed;font:bold 16px ui-monospace,Menlo,Consolas,monospace;color:#fff3e6;background:#2a1a45e6;border:1px solid #ff8fab;border-radius:99px;cursor:pointer}
+#abrir{left:50%;top:45%;transform:translate(-50%,-50%);padding:16px 24px;white-space:nowrap}
+#son{right:calc(12px + env(safe-area-inset-right,0px));top:calc(12px + env(safe-area-inset-top,0px));width:44px;height:44px}
+[hidden]{display:none}
+#pista{position:fixed;left:12px;right:12px;top:calc(68px + env(safe-area-inset-top,0px));margin:0;text-align:center;font:14px ui-monospace,Menlo,Consolas,monospace;color:#dfe8ff;pointer-events:none;opacity:0;transition:opacity .8s}
+#pista.ver{opacity:.85}
+#seguro{position:fixed;bottom:0;width:0;height:env(safe-area-inset-bottom,0px)}
 </style>
 </head>
 <body>
-<div id="bg"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i></div>
-<div id="vignette"></div>
-
-<main id="app">
-  <div id="stage">
-    <div id="glow"></div>
-    <div id="disc"><div class="swirl"></div><div class="label"></div><div class="hole"></div></div>
-    <div id="sheen"></div>
-    <div id="armAnchor"><div id="arm"><div class="cw"></div><div class="bar"></div><div class="base"></div><div class="head"></div></div></div>
-  </div>
-</main>
-<p id="hint">cargando…</p>
-<p id="caption"></p>
-
+<canvas id="c" aria-label="Ramo de flores animado hecho con caracteres. Para vos, Metz. Te amo muchísimo. Dan"></canvas>
+<button id="abrir">♥ Tocá para abrirlo</button>
+<button id="son" aria-label="Pausar o reanudar la música" hidden>♪</button>
+<!-- TU CANCIÓN: subí tu archivo junto a este index.html con el nombre cancion.mp3 (o cambiá el nombre en src) -->
+<audio id="musica" src="cancion.mp3" loop preload="auto" playsinline></audio>
+<p id="pista"></p>
+<div id="seguro"></div>
 <script>
-(() => {
-'use strict';
-
-/* =====================================================================
-   Configuración
-   ===================================================================== */
-const SECONDS_PER_REV = 1.8;              // 33⅓ rpm
-const DEG_PER_SEC     = 360 / SECONDS_PER_REV;
-const RAD_PER_RATE    = (2 * Math.PI) / SECONDS_PER_REV;   // rad/s que equivalen a velocidad 1x
-const MAX_RATE        = 8;
-
-const $ = (id) => document.getElementById(id);
-const glow = $('glow'), stage = $('stage'), disc = $('disc'), arm = $('arm'), hint = $('hint'),
-      caption = $('caption'), bg = $('bg'), app = $('app');
-
-/* =====================================================================
-   Canción (se elige con ?s=carpeta, ej. index.html?s=formidable)
-   ===================================================================== */
-const params = new URLSearchParams(location.search);
-const songId = (params.get('s') || location.hash.slice(1) || '').replace(/[^\w-]/g, '');
-const base   = `songs/${songId}/`;
-
-/* =====================================================================
-   Estado
-   ===================================================================== */
-let ctx, node, master, analyser, crackleGain, frictionGain, frictionFilter;
-let meta = null, ready = false, wantPlay = false, duration = 0, totalSamples = 0, sr = 44100;
-let state = 'idle';                 // idle | dropping | playing | paused
-let pos = 0, rateReported = 0, vrate = 0, angle = 0;
-let silentEl = null;
-let scratching = false, omega = 0, lastMove = 0, lastTarget = 0, ptr = null;
-let rCur = 0.64, pulse = 0, frictionOn = false, lastRT = -1, lastD = 0, fcount = 0, freq = null;
-const R_REST = 0.64, R_START = 0.46, R_END = 0.235;
-
-/* =====================================================================
-   AudioWorklet: reproduce un buffer a cualquier velocidad (también negativa)
-   ===================================================================== */
-const workletSrc = `
-class Deck extends AudioWorkletProcessor {
-  constructor(){
-    super();
-    this.L = null; this.R = null; this.len = 0;
-    this.pos = 0; this.rate = 0; this.target = 0; this.k = 0.002;
-    this.acc = 0; this.sentEnd = false;
-    this.port.onmessage = (e) => {
-      const m = e.data;
-      if (m.buf){ this.L = m.L; this.R = m.R || m.L; this.len = m.L.length; }
-      if (m.slew !== undefined) this.k = 1 - Math.exp(-1 / (m.slew * sampleRate));
-      if (m.target !== undefined) this.target = m.target;
-      if (m.rate !== undefined) this.rate = m.rate;
-      if (m.seek !== undefined){ this.pos = Math.max(0, Math.min(this.len - 2, m.seek)); this.sentEnd = false; }
-    };
-  }
-  process(_, outputs){
-    const out = outputs[0], l = out[0], r = out[1] || out[0];
-    const n = l.length;
-    if (!this.L){ l.fill(0); r.fill(0); return true; }
-    const L = this.L, R = this.R, last = this.len - 2;
-    let pos = this.pos, rate = this.rate;
-    const target = this.target, k = this.k;
-    for (let i = 0; i < n; i++){
-      rate += (target - rate) * k;
-      pos += rate;
-      if (pos < 0){ pos = 0; if (rate < 0) rate = 0; }
-      if (pos > last){ pos = last; if (rate > 0) rate = 0; }
-      const i0 = pos | 0, f = pos - i0;
-      l[i] = L[i0] + (L[i0 + 1] - L[i0]) * f;
-      r[i] = R[i0] + (R[i0 + 1] - R[i0]) * f;
-    }
-    this.pos = pos; this.rate = rate;
-    if (pos >= last && target > 0 && !this.sentEnd){ this.sentEnd = true; this.port.postMessage({ ended: true }); }
-    if (pos < last - 4000) this.sentEnd = false;
-    this.acc += n;
-    if (this.acc >= 1024){ this.acc = 0; this.port.postMessage({ pos: pos, rate: rate }); }
-    return true;
-  }
+const cv=document.getElementById('c'),x=cv.getContext('2d');
+const MONO='ui-monospace,Menlo,Consolas,monospace';
+const cache=new Map();
+let W,H,d,cw,ch,cols,rows,S,cx,cy,fs,fondo,zd,zi,zl,piso=0,seg=0;
+function medir(){
+  d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;seg=document.getElementById('seguro').offsetHeight;
+  cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);
+  fs=Math.max(11,Math.min(20,W/26,H/32));
+  const area=H-piso-seg-fs*6;
+  S=Math.max(40,Math.min(W*.42,area/2.7));
+  cw=Math.max(3.8,S/46);ch=cw*1.25;cx=W/2;cy=area*.5+S*.17;
+  cols=Math.ceil(W/cw)+1;rows=Math.ceil(H/ch)+1;
+  zd=new Float32Array(cols*rows);zi=new Int32Array(cols*rows);zl=new Uint8Array(cols*rows);
+  fondo=x.createRadialGradient(cx,cy-S*.4,0,cx,cy-S*.4,S*2.5);
+  fondo.addColorStop(0,'#33204f');fondo.addColorStop(.5,'#191235');fondo.addColorStop(1,'#0b0a1c');
+  cache.clear();
 }
-registerProcessor('deck', Deck);
-`;
+addEventListener('resize',medir);medir();
 
-/* =====================================================================
-   Audio: carga, decodificación, crujido de vinilo y fricción
-   ===================================================================== */
-function makeCrackle(c){
-  const len = c.sampleRate * 4, b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * 0.004;
-  for (let i = 0; i < len - 60; i++){
-    if (Math.random() < 1 / 16000){
-      const a = (Math.random() * 0.7 + 0.2) * (Math.random() < .5 ? -1 : 1);
-      for (let k = 0; k < 50; k++) d[i + k] += a * Math.exp(-k / 6) * (k % 2 ? -.6 : 1);
-    }
-  }
-  return b;
-}
-function makeNoise(c){
-  const len = c.sampleRate * 2, b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-  return b;
-}
-function loop(buf, dest){
-  const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(dest); s.start(); return s;
-}
-
-async function setupAudio(){
-  ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
-  sr = ctx.sampleRate;
-  master = ctx.createGain(); master.connect(ctx.destination);
-  analyser = ctx.createAnalyser(); analyser.fftSize = 256; analyser.smoothingTimeConstant = .6;
-  analyser.connect(master);
-
-  // Crujido de aguja (suena solo con la aguja abajo)
-  crackleGain = ctx.createGain(); crackleGain.gain.value = 0;
-  const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900;
-  loop(makeCrackle(ctx), hp); hp.connect(crackleGain); crackleGain.connect(master);
-
-  // Fricción al frenar o mover el disco con el dedo
-  frictionGain = ctx.createGain(); frictionGain.gain.value = 0;
-  frictionFilter = ctx.createBiquadFilter(); frictionFilter.type = 'bandpass'; frictionFilter.frequency.value = 800; frictionFilter.Q.value = .7;
-  loop(makeNoise(ctx), frictionFilter); frictionFilter.connect(frictionGain); frictionGain.connect(master);
-
-  const blobUrl = URL.createObjectURL(new Blob([workletSrc], { type: 'text/javascript' }));
-  await ctx.audioWorklet.addModule(blobUrl);
-  node = new AudioWorkletNode(ctx, 'deck', { numberOfInputs: 0, outputChannelCount: [2] });
-  node.connect(analyser);
-  node.port.onmessage = (e) => {
-    const m = e.data;
-    if (m.pos !== undefined){ pos = m.pos; rateReported = m.rate; }
-    if (m.ended && !scratching) finishSong();
-  };
-}
-
-async function fetchWithProgress(url){
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(res.status);
-  const total = +res.headers.get('content-length') || 0;
-  if (!res.body || !total) return res.arrayBuffer();
-  const reader = res.body.getReader(), chunks = []; let got = 0;
-  for (;;){
-    const { done, value } = await reader.read();
-    if (done) break;
-    chunks.push(value); got += value.length;
-    hint.textContent = `cargando ${Math.round(got / total * 100)}%`;
-  }
-  const out = new Uint8Array(got); let o = 0;
-  for (const c of chunks){ out.set(c, o); o += c.length; }
-  return out.buffer;
-}
-
-async function load(){
-  try{
-    meta = await (await fetch(base + 'meta.json')).json();
-  }catch(e){
-    hint.textContent = 'disco no encontrado'; return;
-  }
-  caption.innerHTML = `<b>${esc(meta.title)}</b> · ${esc(meta.artist)}`;
-  document.title = `${meta.title} · ${meta.artist}`;
-  const coverUrl = base + meta.cover;
-  disc.querySelector('.label').style.backgroundImage = `url("${coverUrl}")`;
-  paintFromCover(coverUrl);
-
-  try{
-    await setupAudio();
-    const ab  = await fetchWithProgress(base + meta.audio);
-    hint.textContent = 'preparando…';
-    const buf = await ctx.decodeAudioData(ab);
-    const L = buf.getChannelData(0).slice();
-    const R = buf.numberOfChannels > 1 ? buf.getChannelData(1).slice() : null;
-    duration = buf.duration; totalSamples = buf.length;
-    node.port.postMessage({ buf: true, L, R }, R ? [L.buffer, R.buffer] : [L.buffer]);
-    ready = true;
-    hint.textContent = 'toca para reproducir';
-    setupMediaSession();
-    if (wantPlay) begin();
-  }catch(e){
-    console.error(e);
-    hint.textContent = 'no se pudo cargar el audio';
-  }
-}
-const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
-
-/* =====================================================================
-   Colores dominantes de la portada → fondo
-   ===================================================================== */
-function paintFromCover(url){
-  const img = new Image();
-  img.onload = () => {
-    const S = 48, cv = document.createElement('canvas'); cv.width = cv.height = S;
-    const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, S, S);
-    let data; try { data = g.getImageData(0, 0, S, S).data; } catch(e){ return; }
-    const bins = Array.from({ length: 12 }, () => ({ w: 0, r: 0, g: 0, b: 0 }));
-    for (let i = 0; i < data.length; i += 4){
-      const [h, s, l] = rgb2hsl(data[i], data[i+1], data[i+2]);
-      if (l < .12 || l > .92 || s < .22) continue;
-      const w = s * (1 - Math.abs(2 * l - 1)) + .02;
-      const b = bins[Math.min(11, Math.floor(h / 30))];
-      b.w += w; b.r += data[i] * w; b.g += data[i+1] * w; b.b += data[i+2] * w;
-    }
-    const picks = [];
-    bins.map((b, i) => ({ ...b, i })).sort((a, b) => b.w - a.w).forEach(b => {
-      if (b.w <= 0 || picks.length >= 3) return;
-      if (picks.every(p => hueDist(p.i, b.i) >= 2)) picks.push(b);
-    });
-    if (!picks.length) return;
-    const cols = picks.map(p => {
-      const [h, s, l] = rgb2hsl(p.r / p.w, p.g / p.w, p.b / p.w);
-      return hsl(h, Math.min(.78, Math.max(.5, s)), Math.min(.4, Math.max(.28, l * .62)));
-    });
-    while (cols.length < 3) cols.push(cols[cols.length - 1]);
-    const [h0] = rgb2hsl(picks[0].r / picks[0].w, picks[0].g / picks[0].w, picks[0].b / picks[0].w);
-    const dark = hsl(h0, .35, .07);
-    const root = document.documentElement.style;
-    root.setProperty('--c1', cols[0]); root.setProperty('--c2', cols[1]); root.setProperty('--c3', cols[2]);
-    root.setProperty('--base', dark);
-    document.querySelector('meta[name=theme-color]').content = dark;
-  };
-  img.src = url;
-}
-const hueDist = (a, b) => { const d = Math.abs(a - b); return Math.min(d, 12 - d); };
-function rgb2hsl(r, g, b){
-  r /= 255; g /= 255; b /= 255;
-  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
-  if (!d) return [0, 0, l];
-  const s = d / (1 - Math.abs(2 * l - 1));
-  let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  return [(h * 60 + 360) % 360, s, l];
-}
-const hsl = (h, s, l) => `hsl(${h.toFixed(0)} ${(s * 100).toFixed(0)}% ${(l * 100).toFixed(0)}%)`;
-
-/* =====================================================================
-   Control de reproducción
-   ===================================================================== */
-function send(m){ if (node) node.port.postMessage(m); }
-
-function makeSilentAudio(){
-  // WAV mudo de 6 s: mantiene viva la sesión multimedia (controles en pantalla de bloqueo)
-  const rate = 8000, n = rate * 6, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
-  const w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
-  w(0,'RIFF'); v.setUint32(4, 36 + n, true); w(8,'WAVE'); w(12,'fmt '); v.setUint32(16,16,true);
-  v.setUint16(20,1,true); v.setUint16(22,1,true); v.setUint32(24,rate,true); v.setUint32(28,rate,true);
-  v.setUint16(32,1,true); v.setUint16(34,8,true); w(36,'data'); v.setUint32(40,n,true);
-  new Uint8Array(buf, 44).fill(128);
-  const a = new Audio(URL.createObjectURL(new Blob([buf], { type: 'audio/wav' })));
-  a.loop = true; a.volume = 0.01; return a;
-}
-
-function begin(){            // soltar la aguja
-  if (!ready){ wantPlay = true; return; }
-  wantPlay = false;
-  if (ctx.state !== 'running') ctx.resume();
-  if (!silentEl) silentEl = makeSilentAudio();
-  silentEl.play().catch(() => {});
-  state = 'dropping';
-  hint.classList.add('off');
-}
-function needleDown(){        // la aguja toca el disco
-  state = 'playing';
-  const fresh = pos < 10;
-  send({ slew: fresh ? 0.05 : 0.45, target: 1 });
-  if (fresh) send({ rate: 1 });
-  crackleGain.gain.setTargetAtTime(.5, ctx.currentTime, .1);
-  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'playing';
-  thump();
-}
-function pause(){
-  if (state !== 'playing' && state !== 'dropping') return;
-  state = 'paused';
-  send({ slew: 0.55, target: 0 });
-  crackleGain.gain.setTargetAtTime(0, ctx.currentTime, .08);
-  if (silentEl) silentEl.pause();
-  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
-}
-function finishSong(){
-  state = 'idle';
-  send({ slew: 0.3, target: 0 }); send({ seek: 0 });
-  crackleGain.gain.setTargetAtTime(0, ctx.currentTime, .1);
-  if (silentEl) silentEl.pause();
-  hint.textContent = 'toca para reproducir'; hint.classList.remove('off');
-  if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
-}
-function toggle(){
-  if (state === 'idle' || state === 'paused') begin(); else pause();
-}
-function thump(){             // golpecito al caer la aguja
-  const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
-  o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(40, t + .12);
-  g.gain.setValueAtTime(.35, t); g.gain.exponentialRampToValueAtTime(.001, t + .15);
-  o.connect(g); g.connect(master); o.start(t); o.stop(t + .16);
-}
-
-function setupMediaSession(){
-  if (!('mediaSession' in navigator)) return;
-  const art = new URL(base + meta.cover, location.href).href;
-  navigator.mediaSession.metadata = new MediaMetadata({
-    title: meta.title, artist: meta.artist, album: meta.album || '',
-    artwork: [{ src: art, sizes: '800x800', type: 'image/jpeg' }]
-  });
-  const h = (a, f) => { try { navigator.mediaSession.setActionHandler(a, f); } catch(e){} };
-  h('play', () => { if (state !== 'playing' && state !== 'dropping') begin(); });
-  h('pause', pause);
-  h('seekto', (d) => { send({ seek: d.seekTime * sr }); });
-  h('seekbackward', () => send({ seek: Math.max(0, pos - 10 * sr) }));
-  h('seekforward',  () => send({ seek: pos + 10 * sr }));
-  setInterval(() => {
-    if (state !== 'playing' || !navigator.mediaSession.setPositionState) return;
-    try { navigator.mediaSession.setPositionState({ duration, position: Math.min(duration, pos / sr), playbackRate: 1 }); } catch(e){}
-  }, 1000);
-}
-
-/* =====================================================================
-   Gestos: toque = play/pausa · arrastrar o sostener el disco = scratch
-   ===================================================================== */
-const angleOf = (e, r) => Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2));
-
-app.addEventListener('pointerdown', (e) => {
-  if (ptr) return;
-  if (ctx && ctx.state !== 'running') ctx.resume();   // dentro del gesto del usuario
-  const r = stage.getBoundingClientRect();
-  const dist = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
-  ptr = { id: e.pointerId, t0: performance.now(), x0: e.clientX, y0: e.clientY, a: angleOf(e, r),
-          moved: false, scratch: false, can: dist <= r.width * 0.58 && dist > r.width * 0.06 };
-  try { app.setPointerCapture(e.pointerId); } catch(_){}
-  app.style.cursor = 'grabbing';
-});
-app.addEventListener('pointermove', (e) => {
-  if (!ptr || e.pointerId !== ptr.id) return;
-  const now = performance.now(), r = stage.getBoundingClientRect();
-  if (!ptr.moved && Math.hypot(e.clientX - ptr.x0, e.clientY - ptr.y0) > 8) ptr.moved = true;
-  if (!(ptr.can && state === 'playing' && ptr.moved)) return;
-  if (!ptr.scratch) startScratch();
-  const a = angleOf(e, r);
-  let d = a - ptr.a;
-  if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
-  const dt = Math.max(.004, (now - lastMove) / 1000);
-  angle += d * 180 / Math.PI;
-  omega = omega * .45 + (d / dt) * .55;
-  ptr.a = a; lastMove = now;
-});
-const endPtr = (e) => {
-  if (!ptr || e.pointerId !== ptr.id) return;
-  const p = ptr; ptr = null; app.style.cursor = 'grab';
-  if (p.scratch) stopScratch();
-  else if (!p.moved && performance.now() - p.t0 < 700) toggle();
+// ---------- materiales: sombra, medio, luz y los caracteres de cada nivel ----------
+const mez=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
+const mat=(o,m,c,ch)=>({col:[0,1,2,3,4,5].map(i=>i<3?mez(o,m,i/2.5):mez(m,c,(i-2)/3)),ch});
+const M={
+  roja:mat('#5c0826','#e0214f','#ff93a8','-=+*#@'),
+  rosada:mat('#7d1f50','#ff6a9c','#ffd3e0','-=+*%&'),
+  coral:mat('#8c301c','#ff8254','#ffdcc4','-=+*%&'),
+  blanca:mat('#77779f','#e6e0f4','#ffffff',':-=+**'),
+  sol:mat('#94500a','#ffbd1c','#fff29a',':=+*##'),
+  cafe:mat('#2a1508','#6e3b16','#c4853a','%%&&@@'),
+  polen:mat('#a86200','#ffc21f','#fff4a8','ooOO@@'),
+  lila:mat('#48157a','#a252e8','#e8c9ff','-=+*#%'),
+  dalia:mat('#711257','#dd45ad','#ffc4ea','-=+*#%'),
+  hoja:mat('#0b3224','#2c8a52','#a6ec90',':=+*%#'),
+  euca:mat('#1c4448','#56968c','#c8efe0','.:oO0@'),
+  papel:mat('#5e391f','#c98f59','#ffe4bc','.::||#'),
+  borde:mat('#a98a5e','#f3dcb4','#fffaf0','~~~~~~'),
+  cinta:mat('#5e0520','#d3174a','#ff8aa4','=+*##@'),
+  nube:mat('#7a82ac','#dbe5ff','#ffffff','..**++')
 };
-app.addEventListener('pointerup', endPtr);
-app.addEventListener('pointercancel', endPtr);
-app.addEventListener('contextmenu', (e) => e.preventDefault());
 
-function startScratch(){
-  ptr.scratch = true; scratching = true; omega = 0; lastMove = performance.now();
-  send({ slew: 0.02 });
+// ---------- modelo 3D ----------
+let semilla=7;const az=()=>(semilla=(semilla*16807)%2147483647)/2147483647;
+const P=[],Q=Math.min(screen.width,screen.height)<700?.6:1; // menos puntos en teléfonos
+const norm=v=>{const l=Math.hypot(...v)||1;return v.map(n=>n/l)};
+const cruz=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const comb=(a,A,b,B,c,C)=>[0,1,2].map(j=>a[j]*A+b[j]*B+c[j]*C);
+function punto(p,n,o,m,b,t0,c,extra){
+  P.push({x:p[0],y:p[1],z:p[2],nx:n[0],ny:n[1],nz:n[2],o,m,b,t0,c,...extra});
 }
-function stopScratch(){
-  scratching = false;
-  frictionGain.gain.setTargetAtTime(0, ctx.currentTime, .05);
-  if (state === 'playing') send({ slew: 0.35, target: 1 }); lastTarget = 1;
+function marco(o,n){const u=norm(cruz(n,Math.abs(n[1])>.95?[1,0,0]:[0,1,0]));return{o,n,u,v:cruz(n,u)}}
+// un pétalo (o una hoja): superficie curva que sale del centro
+function petalo(F,q){
+  const dr=comb(F.u,Math.cos(q.a),F.v,Math.sin(q.a),F.n,0),la=comb(F.u,-Math.sin(q.a),F.v,Math.cos(q.a),F.n,0);
+  for(let i=0;i<q.N*Q;i++){
+    const s=az(),w=az()*2-1,copa=q.copa||0;
+    const ancho=q.punta?q.an*Math.sin(Math.PI*(s*.9+.05)):q.an*Math.sqrt(s*(1.15-s))*1.7;
+    const largo=q.L*(q.punta?1:1-.18*w*w),th=q.el+q.cu*s/2,th2=q.el+q.cu*s;
+    const rad=q.r0+largo*s*Math.cos(th),alt=(q.h0||0)+largo*s*Math.sin(th)+copa*w*w;
+    const p=comb(dr,rad,la,w*ancho,F.n,alt).map((v,j)=>v+F.o[j]);
+    const n=norm(comb(dr,-Math.sin(th2),F.n,Math.cos(th2),la,-w*copa*12));
+    const orilla=s>.87||Math.abs(w)>.82;
+    const vena=q.vena&&Math.abs(w)<.1;
+    punto(p,n,F.o,q.m,-.3+.36*s+(orilla?.3:0)+(vena?.25:0),q.t0+s*.4,vena?'|':null,{flor:1});
+  }
+}
+function corona(F,cuantos,giro,q){
+  for(let k=0;k<cuantos;k++)petalo(F,{...q,a:giro+k*6.283/cuantos+(az()-.5)*.18});
+}
+function domo(F,R,alto,m,N,t0){
+  for(let i=0;i<N*Q;i++){
+    const a=az()*6.283,k=Math.sqrt(az()),h=alto*Math.sqrt(1-k*k*.9);
+    const p=comb(F.u,Math.cos(a)*k*R,F.v,Math.sin(a)*k*R,F.n,h).map((v,j)=>v+F.o[j]);
+    punto(p,norm(comb(F.u,Math.cos(a)*k,F.v,Math.sin(a)*k,F.n,1-k*.5)),F.o,m,(i%3)*.09-.08,t0,null,{flor:1});
+  }
+}
+function flor(o,tipo,R,t0){
+  const F=marco(o,norm([o[0],o[1]*.75-.15,o[2]]));
+  const c=(n,g,q)=>corona(F,n,g,{t0,...q});
+  if(tipo==='roja'||tipo==='rosada'||tipo==='coral'){
+    const m=M[tipo];
+    c(3,0,{m,r0:.005,L:R*.45,an:R*.28,el:1.35,cu:.5,N:80,copa:R*.1});
+    c(5,.6,{m,r0:R*.12,L:R*.6,an:R*.34,el:1.15,cu:-.2,N:90,copa:R*.14});
+    c(5,1.25,{m,r0:R*.2,L:R*.82,an:R*.45,el:.8,cu:-.5,N:100,copa:R*.14});
+    c(6,.2,{m,r0:R*.25,L:R*.95,an:R*.48,el:.35,cu:-.65,N:100,copa:R*.1});
+  }else if(tipo==='margarita'){
+    c(14,0,{m:M.blanca,r0:R*.22,L:R*.95,an:R*.12,el:.25,cu:-.35,N:45,punta:1});
+    c(14,.22,{m:M.blanca,r0:R*.2,L:R*.82,an:R*.11,el:.4,cu:-.3,N:35,punta:1});
+    domo(F,R*.34,R*.25,M.polen,220,t0);
+  }else if(tipo==='girasol'){
+    c(16,0,{m:M.sol,r0:R*.38,L:R*.85,an:R*.13,el:.2,cu:-.35,N:45,punta:1});
+    c(16,.2,{m:M.sol,r0:R*.35,L:R*.66,an:R*.12,el:.45,cu:-.3,N:35,punta:1});
+    domo(F,R*.45,R*.2,M.cafe,380,t0);
+  }else if(tipo==='tulipan'){
+    c(3,0,{m:M.lila,r0:R*.12,L:R*1.25,an:R*.46,el:.75,cu:1,N:240,copa:R*.2});
+    c(3,1.05,{m:M.lila,r0:R*.08,L:R*1.15,an:R*.4,el:.95,cu:.8,N:200,copa:R*.18});
+  }else{
+    [[13,1,.15],[11,.78,.45],[9,.56,.8],[6,.34,1.2]].forEach(([n,l,e],i)=>
+      c(n,i*.27,{m:M.dalia,r0:R*.08,L:R*l,an:R*.13,el:e,cu:.25,N:42,punta:1,copa:R*.08}));
+  }
+  // tallo desde el nudo hasta la flor
+  for(let i=0;i<50;i++){
+    const l=i/50,p=[o[0]*l*l,-.6+(o[1]+.55)*l,o[2]*l*l];
+    punto(p,norm([p[0],.3,p[2]+.1]),[0,-.6,0],M.hoja,-.1,.2+l,'|');
+  }
+}
+const tipos=['roja','margarita','tulipan','rosada','dalia','margarita','coral','roja','tulipan','girasol','rosada','dalia','coral'];
+tipos.forEach((tipo,i)=>{
+  const [rad,alt,a]=i===0?[0,1.05,0]:i<5?[.45,.86,i*1.571+.2]:[.77,.53,(i-5)*.785+.55];
+  flor([Math.cos(a)*rad,alt,Math.sin(a)*rad],tipo,i===0?.29:.25,1+i*.24);
+});
+// hojas y eucalipto entre las flores
+for(let h=0;h<14;h++){
+  const F=marco([0,.16+(h%2)*.14,0],[0,1,0]),a=h*.449+.1;
+  petalo(F,{m:M.hoja,a,r0:.34,L:.68,an:.11,el:.55,cu:-1,N:200,punta:1,vena:1,t0:.8+h*.05});
+}
+for(let e=0;e<7;e++){
+  const a=e*.898+.5;
+  for(let k=1;k<8;k++){
+    const r=.25+k*.1,y=.45+k*.105-k*k*.007,lado=k%2?1:-1;
+    const o=[Math.cos(a+lado*.09)*r,y,Math.sin(a+lado*.09)*r];
+    domo(marco(o,norm([o[0],.5,o[2]])),.05-k*.003,.012,M.euca,26,1.4+k*.12);
+  }
+}
+// nubecitas de paniculata
+for(let i=0;i<110;i++){
+  const a=az()*6.283,e=.05+az()*1.3,r=.88+az()*.22;
+  const c=[Math.cos(a)*Math.cos(e)*r,.45+Math.sin(e)*r*.85,Math.sin(a)*Math.cos(e)*r];
+  for(let k=0;k<6;k++){
+    const p=c.map(v=>v+(az()-.5)*.09);
+    punto(p,norm(c),c,M.nube,(az()-.4)*.3,2.6+az()*2,null,{flor:1});
+  }
+}
+// papel con pliegues y borde ondulado
+for(let i=0;i<7500*Q;i++){
+  const a=az()*6.283,borde=.3+.11*Math.cos(a*5)+.02*Math.sin(a*23);
+  const l=i<900*Q?.96+az()*.04:az(),y=-.64+l*(borde+.64),r=.1+l*.6+.025*l*Math.sin(a*14);
+  const pliegue=Math.sin(a*14);
+  punto([Math.cos(a)*r,y,Math.sin(a)*r],norm([Math.cos(a)+.35*Math.cos(a*14)*Math.sin(a),-.55,Math.sin(a)-.35*Math.cos(a*14)*Math.cos(a)]),
+    [0,-.64,0],l>.955?M.borde:M.papel,pliegue*.12+(l-.5)*.15,l*.9,null,{papel:1});
+}
+// cola de tallos bajo el nudo
+for(let s=0;s<9;s++)for(let i=0;i<40;i++){
+  const l=i/40,a=s*.698,r=.05+l*.13;
+  punto([Math.cos(a)*r,-.64-l*.45,Math.sin(a)*r],norm([Math.cos(a),0,Math.sin(a)]),[0,-.64,0],M.hoja,0,.3,'|');
+}
+// moño: siempre mira al frente
+const Z=.25,Y=-.52,frente={fijo:1},nudo=[0,Y,Z];
+for(const lado of[-1,1]){
+  for(let i=0;i<700*Q;i++){
+    const a=az()*6.283,w=az(),k=(1-Math.cos(a))/2,g=1-w*.42;
+    punto([lado*(.02+.34*k*g),Y+.13*Math.sin(a)*Math.sqrt(k)*g+.05*k,Z+.03*Math.sin(a)],
+      norm([lado*Math.cos(a)*.4,Math.sin(a)*.7,.8]),nudo,M.cinta,w<.12?.35:w>.85?.2:-.12,1.6,null,frente);
+  }
+  for(let i=0;i<350*Q;i++){
+    const s=az(),w=az()*2-1,y=Y-.42*s+(s>.9?Math.abs(w)*.05:0);
+    punto([lado*(.03+.2*s+.025*Math.sin(s*7))+w*.05,y,Z],norm([w*.5,Math.sin(s*7)*.4,.9]),nudo,M.cinta,Math.abs(w)>.75?.25:-.1,1.8+s,null,frente);
+  }
+}
+const antes=P.length;
+domo(marco([0,Y,Z+.02],[0,0,1]),.065,.05,M.cinta,160,1.6);
+for(let i=antes;i<P.length;i++)P[i].fijo=1,P[i].flor=0;
+
+// ---------- tus sprites (PNG en la misma carpeta, opcional) ----------
+const sprites=['sprite1.png','sprite2.png','sprite3.png'].map(archivo=>({archivo,cuadros:1,alto:44,fps:8,voltear:false}));
+for(const s of sprites){s.img=new Image();s.img.onload=()=>{s.listo=true;piso=56;medir()};s.img.src=s.archivo}
+function pasear(t){
+  const l=sprites.filter(s=>s.listo),vuelta=Math.max(W+150,l.length*130);
+  l.forEach((s,i)=>{
+    const fw=s.img.naturalWidth/s.cuadros,fh=s.img.naturalHeight,an=fw*s.alto/fh;
+    const px=quieto?12+i*W/l.length:(t*32+i*vuelta/l.length)%vuelta-110;
+    const salto=s.cuadros===1&&!quieto?Math.abs(Math.sin(t*8))*4:0;
+    x.save();x.imageSmoothingEnabled=false;
+    x.translate(px+an/2,H-14-s.alto/2-salto);if(s.voltear)x.scale(-1,1);
+    x.drawImage(s.img,(quieto?0:Math.floor(t*s.fps)%s.cuadros)*fw,0,fw,fh,-an/2,-s.alto/2,an,s.alto);
+    x.restore();
+  });
 }
 
-/* =====================================================================
-   Animación (disco, brazo, fondo)
-   ===================================================================== */
-function armPhi(r){
-  const Px = .55, Py = -.42, L = .62, d = Math.hypot(Px, Py);
-  const a = (r * r - L * L + d * d) / (2 * d), h = Math.sqrt(Math.max(0, r * r - a * a));
-  const ux = Px / d, uy = Py / d, nx = -uy, ny = ux;
-  return Math.atan2(a * uy + h * ny - Py, a * ux + h * nx - Px);
+// ---------- animación ----------
+const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const frases=['Un ramito para vos, Metz','Pronto va a ser uno real','Te amo muchísimo. Dan'];
+const colores=['#ff5c8a','#ff9ebb','#ffd23f','#c58cff'];
+const parts=[];
+for(let i=0;i<34;i++)parts.push({x:Math.random()*W,y:Math.random()*H,vy:i<10?-(16+Math.random()*24):12+Math.random()*20,vx:0,f:Math.random()*6,
+  s:i<10?'♥':',\'`)('[i%5],c:colores[i%(i<10?4:2)]});
+const estrellas=Array.from({length:90},()=>[Math.random(),Math.random(),Math.random()*6]);
+let giro=0,vel=.35,incl=.38,zoom=1,inicio=null,ant=0,abierto=false,sonaba=false;
+const dedos=new Map();
+const sep=()=>{const[a,b]=[...dedos.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])};
+// un dedo gira e inclina, dos dedos acercan o alejan
+cv.onpointerdown=e=>{
+  dedos.set(e.pointerId,[e.clientX,e.clientY]);vel=0;cv.setPointerCapture(e.pointerId);
+  for(let i=0;i<14;i++){const a=i*.449;parts.push({x:e.clientX,y:e.clientY,vx:Math.cos(a)*(40+Math.random()*60),vy:Math.sin(a)*(40+Math.random()*60),f:i,s:'♥',c:colores[i%4],vida:1.6})}
+};
+cv.onpointermove=e=>{
+  const u=dedos.get(e.pointerId);if(!u)return;
+  const antes=dedos.size===2?sep():0,dx=e.clientX-u[0],dy=e.clientY-u[1];
+  dedos.set(e.pointerId,[e.clientX,e.clientY]);
+  if(dedos.size>1){if(antes)zoom=Math.max(.7,Math.min(1.35,zoom*sep()/antes));return}
+  giro+=dx*.011;vel=Math.max(-3,Math.min(3,dx*.35));
+  incl=Math.max(.05,Math.min(.85,incl+dy*.004));
+};
+cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>dedos.delete(e.pointerId);
+// evita que el iPhone haga zoom a toda la página al pellizcar
+document.addEventListener('gesturestart',e=>e.preventDefault());
+cv.oncontextmenu=e=>e.preventDefault();
+
+// ---------- música (los teléfonos solo la dejan sonar después de un toque) ----------
+const abrir=document.getElementById('abrir'),son=document.getElementById('son'),musica=document.getElementById('musica');
+musica.onerror=()=>son.hidden=true;
+// un toque en cualquier parte abre el ramo y arranca la canción
+function abrirRamo(){
+  if(abierto)return;
+  abierto=true;inicio=null;abrir.hidden=true;son.hidden=!!musica.error;
+  musica.play().catch(()=>son.textContent='▶');
+  const pista=document.getElementById('pista');
+  setTimeout(()=>pista.classList.add('ver'),2500);
+  setTimeout(()=>pista.classList.remove('ver'),8000);
 }
+abrir.onclick=abrirRamo;
+cv.onclick=abrirRamo;
+son.onclick=()=>musica.paused?musica.play():musica.pause();
+musica.onplay=()=>son.textContent='♪';
+musica.onpause=()=>son.textContent='▶';
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){sonaba=!musica.paused;musica.pause()}else if(sonaba)musica.play().catch(()=>{});
+});
 
-let tPrev = performance.now();
-function frame(t){
-  const dt = Math.min(.05, (t - tPrev) / 1000); tPrev = t;
-  const D = stage.offsetWidth;
+function glifo(c,col){
+  const k=c+col;let g=cache.get(k);
+  if(!g){
+    g=document.createElement('canvas');g.width=g.height=Math.ceil(cw*2*d);
+    const q=g.getContext('2d');q.scale(d,d);q.font=`bold ${cw*1.65}px ${MONO}`;q.textAlign='center';q.textBaseline='middle';q.fillStyle=col;q.fillText(c,cw,cw);
+    cache.set(k,g);
+  }
+  return g;
+}
+const L=norm([-.45,.6,.7]);
+function cuadro(ms){
+  if(inicio===null)inicio=ms;
+  const t=!abierto?0:quieto?60:(ms-inicio)/1000,dt=Math.min((ms-ant)/1000,.05);ant=ms;
+  if(!dedos.size&&!quieto){giro+=vel*dt;vel+=(.35-vel)*Math.min(1,dt*1.5)}
+  x.fillStyle=fondo;x.fillRect(0,0,W,H);
+  x.textAlign='center';x.textBaseline='middle';
+  x.font=`bold ${Math.max(9,cw*1.8)}px ${MONO}`;
+  for(const [ex,ey,f] of estrellas){x.fillStyle=`rgba(223,232,255,${.25+.22*Math.sin(t*2+f)})`;x.fillText(f>5?'+':'.',ex*W,ey*H)}
 
-  // sostener el disco sin mover el dedo = lo frenas
-  if (ptr && ptr.can && state === 'playing' && !ptr.scratch && t - ptr.t0 > 180) startScratch();
-
-  if (scratching){
-    if (t - lastMove > 60) omega *= .7;                         // dedo quieto → disco quieto
-    const tr = Math.max(-MAX_RATE, Math.min(MAX_RATE, omega / RAD_PER_RATE));
-    if (Math.abs(tr - lastTarget) > .002){ send({ target: tr }); lastTarget = tr; }
-    const f = Math.min(.22, Math.abs(rateReported) * .055 + Math.abs(rateReported - 1) * .02);
-    if (frictionGain){
-      frictionOn = true;
-      frictionGain.gain.setTargetAtTime(f, ctx.currentTime, .03);
-      frictionFilter.frequency.setTargetAtTime(350 + Math.min(4, Math.abs(rateReported)) * 450, ctx.currentTime, .03);
+  zd.fill(-9);const esc=S*zoom;
+  const co=Math.cos(giro),se=Math.sin(giro),ci=Math.cos(incl),si=Math.sin(incl);
+  for(let n=0;n<P.length;n++){
+    const p=P[n];let g=(t-p.t0)/1.4;if(g<=0)continue;
+    const e=g>=1?1:1-(1-g)**3,o=p.o;
+    let px=o[0]+(p.x-o[0])*e,py=o[1]+(p.y-o[1])*e,pz=o[2]+(p.z-o[2])*e,nx=p.nx,nz=p.nz;
+    if(!p.fijo){
+      if(!quieto&&py>-.4)px+=Math.sin(t*1.3+o[0]*3+o[2]*2)*.022*(py+.4);
+      const a=px*co-pz*se;pz=px*se+pz*co;px=a;
+      const b=nx*co-nz*se;nz=nx*se+nz*co;nx=b;
     }
-  } else {
-    vrate += (rateReported - vrate) * Math.min(1, dt * 8);
-    angle += vrate * DEG_PER_SEC * dt;
-    // al frenar el plato (pausa) también suena fricción suave de motor que se apaga
-    if (frictionOn && frictionGain){ frictionOn = false; frictionGain.gain.setTargetAtTime(0, ctx.currentTime, .05); }
+    const Yv=py*ci-pz*si,D=py*si+pz*ci,f=3.6/(3.6-D);
+    const i=Math.round((cx+px*esc*f)/cw),j=Math.round((cy-Yv*esc*f)/ch);
+    if(i<0||j<0||i>=cols||j>=rows)continue;
+    const k=j*cols+i,prof=p.fijo?D+.15:D;
+    if(prof<=zd[k])continue;
+    let ny=p.ny*ci-nz*si,nd=p.ny*si+nz*ci,dentro=0;
+    if(nd<0){nx=-nx;ny=-ny;nd=-nd;dentro=p.papel?.25:0}
+    const luz=.4+.6*Math.max(0,nx*L[0]+ny*L[1]+nd*L[2])+p.b-dentro+D*.12;
+    zd[k]=prof;zi[k]=n;zl[k]=Math.max(0,Math.min(5,luz*5.4|0));
   }
-  disc.style.transform = `rotate(${angle % 360}deg)`;
+  const tam=Math.ceil(cw*2*d)/d;
+  for(let k=0;k<zd.length;k++){
+    if(zd[k]===-9)continue;
+    const n=zi[k],p=P[n],l=zl[k];
+    const brillo=p.flor&&n%307===0&&Math.sin(t*3+n)>.96;
+    x.drawImage(glifo(brillo?'+':p.c||p.m.ch[l],brillo?'#ffffff':p.m.col[l]),(k%cols)*cw-cw,Math.floor(k/cols)*ch-cw,tam,tam);
+  }
 
-  // brazo
-  const p = totalSamples ? Math.max(0, Math.min(1, pos / totalSamples)) : 0;
-  const down = state === 'dropping' || state === 'playing';
-  const rT = down ? R_START + (R_END - R_START) * p : R_REST;
-  rCur += (rT - rCur) * (1 - Math.exp(-dt / .18));
-  if (Math.abs(rT - rCur) > .0003 || rT !== lastRT || D !== lastD){
-    lastRT = rT; lastD = D;
-    arm.style.transform = `translate(${.55 * D}px,${-.42 * D}px) rotate(${armPhi(rCur)}rad)`;
+  x.font=`bold ${Math.max(11,cw*2.3)}px ${MONO}`;
+  for(let i=parts.length-1;i>=0;i--){
+    const h=parts[i];
+    if(!quieto){h.y+=h.vy*dt;h.x+=h.vx*dt;h.f+=dt*2}
+    if(h.vida!==undefined){h.vida-=dt;h.vx*=.97;h.vy=h.vy*.97-20*dt;if(h.vida<=0){parts.splice(i,1);continue}}
+    else if(h.y<-20||h.y>H+20){h.y=h.vy<0?H+20:-20;h.x=Math.random()*W}
+    x.fillStyle=h.c;x.globalAlpha=h.vida===undefined?.7:Math.min(1,h.vida);
+    x.fillText(h.s,h.x+Math.sin(h.f)*12,h.y);
   }
-  arm.classList.toggle('lifted', !down || state === 'dropping');
-  if (state === 'dropping' && rCur - rT < .014) needleDown();
+  x.globalAlpha=1;
 
-  // pulso de graves → fondo
-  if (analyser && (state === 'playing' || pulse > .01) && (++fcount & 1)){
-    if (!freq) freq = new Uint8Array(analyser.frequencyBinCount);
-    analyser.getByteFrequencyData(freq);
-    const bass = (freq[1] + freq[2] + freq[3] + freq[4]) / (4 * 255);
-    pulse += (Math.max(0, bass - .35) * 1.6 - pulse) * Math.min(1, dt * 20);
-    glow.style.opacity = Math.min(.7, pulse * .9).toFixed(2);
-  }
-  requestAnimationFrame(frame);
+  // mensaje escrito letra por letra
+  let resto=Math.floor((t-4.5)*14);
+  x.font=`bold ${fs}px ${MONO}`;x.shadowBlur=10;
+  frases.forEach((f,i)=>{
+    if(resto>0){
+      const col=i===2?'#ff8fab':'#fff3e6';x.fillStyle=col;x.shadowColor=i===2?'#ff3d6e':'#8a6cd0';
+      x.fillText(f.slice(0,resto)+(resto<f.length?'_':''),cx,H-piso-seg-fs*4.6+i*fs*1.65);
+    }
+    resto-=f.length+6;
+  });
+  x.shadowBlur=0;
+  pasear(t);
+  requestAnimationFrame(cuadro);
 }
-requestAnimationFrame(frame);
-
-window.__vinilo = { get state(){ return state; }, get pos(){ return pos / sr; }, get rate(){ return rateReported; },
-                    get ready(){ return ready; }, get duration(){ return duration; } };
-
-load();
-})();
+requestAnimationFrame(cuadro);
 </script>
 </body>
 </html>
